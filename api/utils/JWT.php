@@ -66,17 +66,31 @@ class JWT {
      */
     public static function getBearerToken() {
         $headers = getallheaders();
-        if (!isset($headers['Authorization'])) {
+        if (!$headers || !is_array($headers)) {
+            return null;
+        }
+
+        // Case-insensitive Authorization header lookup
+        $authHeader = null;
+        foreach ($headers as $key => $value) {
+            if (strtolower($key) === 'authorization') {
+                $authHeader = $value;
+                break;
+            }
+        }
+
+        if (!$authHeader) {
             return null;
         }
 
         $matches = [];
-        if (preg_match('/Bearer\s+([^\s]+)/', $headers['Authorization'], $matches)) {
+        if (preg_match('/Bearer\s+([^\s]+)/', $authHeader, $matches)) {
             return $matches[1];
         }
 
         return null;
     }
+
 
     /**
      * Sign data with secret

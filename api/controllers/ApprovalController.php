@@ -37,8 +37,11 @@ class ApprovalController {
     public function approveRequest() {
         try {
             $user = Auth::requireRoleMiddleware(['manager', 'admin']);
+            $params = $_REQUEST['route_params'] ?? [];
             $data = json_decode(file_get_contents('php://input'), true);
-            $requestId = $data['id'] ?? null;
+
+            // Prefer route param id (/approvals/requests/:id/approve). Fallback to body id.
+            $requestId = $params['id'] ?? ($data['id'] ?? null);
 
             if (!$requestId) {
                 Response::error('Request ID is required', 400);
@@ -63,8 +66,11 @@ class ApprovalController {
     public function rejectRequest() {
         try {
             $user = Auth::requireRoleMiddleware(['manager', 'admin']);
+            $params = $_REQUEST['route_params'] ?? [];
             $data = json_decode(file_get_contents('php://input'), true);
-            $requestId = $data['id'] ?? null;
+
+            // Prefer route param id (/approvals/requests/:id/reject). Fallback to body id.
+            $requestId = $params['id'] ?? ($data['id'] ?? null);
 
             if (!$requestId) {
                 Response::error('Request ID is required', 400);
@@ -83,3 +89,4 @@ class ApprovalController {
         }
     }
 }
+

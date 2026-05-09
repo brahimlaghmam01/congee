@@ -24,9 +24,19 @@ class Database {
             $this->connection->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
             $this->connection->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
         } catch (\PDOException $e) {
-            die(json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]));
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+
+            // Keep message developer-friendly in dev mode, otherwise hide details.
+            $message = 'Database connection failed';
+            if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+                $message .= ': ' . $e->getMessage();
+            }
+
+            die(json_encode(['success' => false, 'message' => $message]));
         }
     }
+
 
     public function getConnection() {
         return $this->connection;

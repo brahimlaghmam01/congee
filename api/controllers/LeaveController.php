@@ -101,11 +101,13 @@ class LeaveController {
     public function getRequest() {
         try {
             $user = Auth::verify();
-            $requestId = isset($_GET['id']) ? $_GET['id'] : null;
+            $params = $_REQUEST['route_params'] ?? [];
+            $requestId = $params['id'] ?? null;
 
             if (!$requestId) {
                 Response::error('Request ID is required', 400);
             }
+
 
             $leave = $this->leaveService->getLeaveDetails($requestId);
 
@@ -126,8 +128,12 @@ class LeaveController {
     public function cancelRequest() {
         try {
             $user = Auth::verify();
+            $params = $_REQUEST['route_params'] ?? [];
             $data = json_decode(file_get_contents('php://input'), true);
-            $requestId = $data['id'] ?? null;
+
+            // Prefer route param id (/leaves/requests/:id). Fallback to body id.
+            $requestId = $params['id'] ?? ($data['id'] ?? null);
+
 
             if (!$requestId) {
                 Response::error('Request ID is required', 400);

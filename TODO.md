@@ -1,9 +1,12 @@
-# Task: Fix no leave requests in approval page
+# TODO
 
-## Steps:
-- [x] 1. Understand DB schema from scripts/01-create-database.sql (users have department, manager in 'HR')
-- [x] 2. Created scripts/02-insert-test-data.sql with test HR employee and pending leave request
-- [ ] 3. Run the SQL script in your DB (phpMyAdmin or mysql CLI: mysql -u root -p leave_management < scripts/02-insert-test-data.sql)
-- [ ] 4. Login as manager@leavemgmt.com / manager123, visit /dashboard/approvals - should see 1 pending request
-- [x] 5. Task complete: Data population resolves the issue
+- [x] Fix API DB/env loading + improve error output (api/config/Database.php)
+
+- [x] Fix router param matching for `:id` routes (api/index.php)
+
+- [x] Fix controller request param handling for `getRequest` / `cancelRequest` (api/controllers/LeaveController.php) to use routed param
+- [x] Fix JWT Authorization header parsing to be case-insensitive (api/utils/JWT.php)
+
+- [ ] Re-run app and verify endpoints return data (leaves/types, leaves/balance, leaves/requests, approvals/pending)
+
 

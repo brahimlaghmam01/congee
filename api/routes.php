@@ -31,24 +31,51 @@ $routes = [
     'POST:approvals/requests/:id/reject' => ['ApprovalController', 'rejectRequest'],
 ];
 
-// Find matching route
-$routeKey = $request_method . ':' . $request_uri;
-$matched = false;
+// Find matching route (support simple params like :id)
+$matchedRoute = null;
+$pathParts = $request_uri === '' ? [] : explode('/', $request_uri);
 
 foreach ($routes as $route => $handler) {
-    if ($route === $routeKey) {
-        $matched = true;
+    [$routeMethod, $routePath] = explode(':', $route, 2);
+    if ($routeMethod !== $request_method) {
+        continue;
+    }
+
+    $routeParts = $routePath === '' ? [] : explode('/', $routePath);
+    if (count($routeParts) !== count($pathParts)) {
+        continue;
+    }
+
+    $routeParams = [];
+    $isMatch = true;
+
+    for ($i = 0; $i < count($routeParts); $i++) {
+        $rp = $routeParts[$i];
+        $pp = $pathParts[$i];
+
+        if (strlen($rp) > 0 && $rp[0] === ':' ) {
+            $routeParams[substr($rp, 1)] = $pp;
+        } elseif ($rp !== $pp) {
+            $isMatch = false;
+            break;
+        }
+    }
+
+    if ($isMatch) {
+        $matchedRoute = ['handler' => $handler, 'params' => $routeParams];
         break;
     }
 }
 
-if (!$matched) {
+if (!$matchedRoute) {
     \utils\Response::notFound('Endpoint not found');
 }
 
-// Execute handler
-[$controller, $method] = $routes[$routeKey];
+[$controller, $method] = $matchedRoute['handler'];
 $controllerClass = "controllers\\$controller";
+
+// Expose route params to controllers
+$_REQUEST['route_params'] = $matchedRoute['params'];
 
 try {
     $instance = new $controllerClass();
@@ -56,3 +83,4 @@ try {
 } catch (\Exception $e) {
     \utils\Response::serverError($e->getMessage());
 }
+
